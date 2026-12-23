@@ -6,7 +6,7 @@ const phase = p => document.body.dataset.phase = p;
 $('#to').textContent = CARD.to;
 $('#from').textContent = CARD.from;
 CARD.letter.forEach(t => { const p = document.createElement('p'); p.textContent = t; $('#body').append(p); });
-const coverArt = '<svg viewBox="0 0 500 710"><use href="#art-back"/></svg>';
+const coverArt = '<svg viewBox="0 0 620 710"><use href="#art-back"/></svg>';
 
 /* ---------- 雪 ---------- */
 const cv = $('#snow'), cx = cv.getContext('2d');
@@ -101,7 +101,7 @@ function makeShards() {
 let solved;
 function put(el, x, y, scale = 1) { el.x = x; el.y = y; el.style.transform = `translate(${x}px,${y}px) scale(${scale})`; }
 function scatter() {
-  const box = $('#shards'), w = box.offsetWidth, h = box.offsetHeight, tall = W < w * 2.1;
+  const box = $('#shards'), w = box.offsetWidth, h = box.offsetHeight, tall = W < w * 2.2;
   const up = -(h / 2 + (H * .45 - h / 2) / 2), down = h / 2 + (H * .35 - h / 2) / 2;
   const far = Math.min(w * 1.25, W / 2 - w * .28), near = Math.min(w * .95, far);
   // 刻意和正確位置錯開
