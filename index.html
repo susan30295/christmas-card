@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#111a26">
+<title>一本等你翻開的回憶</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-phase="start">
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<!-- 共用圖案 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="cut" x="-10%" y="-10%" width="120%" height="120%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="3" result="d"/>
+      <feFlood flood-color="#f3ead6"/><feComposite in2="d" operator="in" result="edge"/>
+      <feMerge><feMergeNode in="edge"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <symbol id="i-button" viewBox="0 0 60 60"><circle cx="30" cy="30" r="25" fill="#7b4a2d"/><circle cx="30" cy="30" r="19" fill="none" stroke="#b27a4c" stroke-width="3"/><path d="M23 23l14 14M37 23L23 37" stroke="#f3ead6" stroke-width="3.5" stroke-linecap="round"/></symbol>
+    <symbol id="doll" viewBox="0 0 80 110">
+      <path d="M28 82l-8 22M50 82l10 21" stroke="#2f4654" stroke-width="14" stroke-linecap="round"/>
+      <path d="M24 60l-12 20M56 60l13 18" stroke="#e6d5b5" stroke-width="10" stroke-linecap="round"/>
+      <path d="M23 54h34l4 32H20z" fill="#35505f"/><path d="M29 54v14h22V54" fill="#e6d5b5"/>
+      <circle cx="40" cy="38" r="21" fill="#ecd9b6"/>
+      <circle cx="32" cy="41" r="4" fill="#33261f"/><path d="M45 38l7 7m0-7l-7 7" stroke="#33261f" stroke-width="2.5"/>
+      <path d="M33 51q7 4 14 0" fill="none" stroke="#7a4a35" stroke-width="2"/>
+      <path d="M16 31Q17 8 40 8t24 23z" fill="#666a37"/><path d="M12 31q28-9 58 1l-4 6q-26-8-50-1z" fill="#4a4e27"/><circle cx="40" cy="8" r="4" fill="#a5303a"/>
+    </symbol>
+    <symbol id="i-machine" viewBox="0 0 120 130">
+      <path d="M28 40V12M92 40V20" stroke="#6b5638" stroke-width="4"/><circle class="bulb" cx="28" cy="11" r="8"/><circle class="bulb" cx="92" cy="18" r="8"/>
+      <path d="M18 38h84l8 44H10z" fill="#4d5548"/><rect x="30" y="28" width="60" height="22" rx="3" fill="#ece0c4"/><path d="M38 35h40M38 42h28" stroke="#8b7a5c" stroke-width="2"/>
+      <g fill="#c9a35a"><circle cx="28" cy="62" r="5"/><circle cx="44" cy="62" r="5"/><circle cx="60" cy="62" r="5"/><circle cx="76" cy="62" r="5"/><circle cx="92" cy="62" r="5"/><circle cx="36" cy="74" r="5"/><circle cx="52" cy="74" r="5"/><circle cx="68" cy="74" r="5"/><circle cx="84" cy="74" r="5"/></g>
+      <path d="M12 82h96v8H12z" fill="#33392f"/><path d="M24 90l-6 40M96 90l6 40M22 112h76" stroke="#5b4630" stroke-width="7"/>
+    </symbol>
+    <symbol id="i-window" viewBox="0 0 60 60"><path d="M12 56V26a18 18 0 0136 0v30z" fill="#f3bf62"/><path d="M12 56V26a18 18 0 0136 0v30zM30 8v48M12 34h36" fill="none" stroke="#3a2c28" stroke-width="4"/><path d="M6 56q12-7 24-3t24 1v5H6z" fill="#f3ead6"/></symbol>
+    <symbol id="i-letter" viewBox="0 0 60 60"><path d="M5 14h50v34H5z" fill="#ece0c4"/><path d="M5 14l25 21 25-21" fill="none" stroke="#a98f62" stroke-width="2.5"/><circle cx="30" cy="34" r="8" fill="#9b2c37"/></symbol>
+  </defs>
+</svg>
+
+<main>
+  <section id="start">
+    <svg class="start-btn" aria-hidden="true"><use href="#i-button"/></svg>
+    <h1>你有一段回憶<br>還沒有被撿起來</h1>
+    <button id="begin" class="btn">撿起回憶</button>
+    <p class="small">會播放音樂盒的聲音</p>
+  </section>
+
+  <p id="line" aria-live="polite"></p>
+  <button id="skip" class="ghost">略過動畫</button>
+
+  <div id="stage">
+    <div id="shards"></div>
+    <div id="book" aria-label="一本翻開的立體書：雪夜的莊園、聖誕樹、密碼機，還有抱著娃娃的小女孩">
+      <div class="page right"></div>
+      <div id="cover"><div class="face front"></div><div class="face back page left"></div></div>
+
+      <svg class="pop manor" viewBox="0 0 600 300"><g filter="url(#cut)">
+        <path d="M40 300V170l45-60 45 60v-20h60V95l50-75 50 75v25h70V80l46-68 46 68v85h50l28-44 30 44v135z" fill="#33405a"/>
+        <path d="M34 174l51-68 51 68zM184 99l56-85 56 85zM350 84l56-78 56 78zM496 168l34-52 34 52z" fill="#222b40"/>
+        <path d="M34 174l51-68 51 68q-18-14-32-2t-30-2-40 4zM184 99l56-85 56 85q-20-16-34-3t-34-3-44 6zM350 84l56-78 56 78q-16-14-34-2t-36-3-42 5zM496 168l34-52 34 52q-12-10-22-2t-24-1-22 3z" fill="#eef0ea"/>
+        <g class="win"><path d="M73 205v-18a12 12 0 0124 0v18zM226 140v-20a14 14 0 0128 0v20zM392 128v-20a14 14 0 0128 0v20zM156 215v-20h22v20zM316 185v-22h24v22zM470 220v-20h22v20zM519 215v-16a11 11 0 0122 0v16zM392 190v-24h28v24zM226 200v-24h28v24z"/></g>
+      </g></svg>
+
+      <svg class="pop pines" viewBox="0 0 600 190"><g filter="url(#cut)" fill="#29483f">
+        <path d="M10 190l30-60H22l28-45H34l32-60 32 60H82l28 45H92l30 60zM112 190l22-44h-13l27-54 27 54h-13l22 44zM478 190l30-60h-18l28-45h-16l32-60 32 60h-16l28 45h-18l20 60zM412 190l22-44h-13l27-54 27 54h-13l22 44z"/>
+        <path d="M66 25l18 33q-18-9-36 0zM148 92l13 26q-13-6-26 0zM534 25l18 33q-18-9-36 0zM448 92l13 26q-13-6-26 0z" fill="#eef0ea"/>
+      </g></svg>
+
+      <svg class="pop tree" viewBox="0 0 240 340"><g filter="url(#cut)">
+        <path d="M104 290h32v44h-32z" fill="#5a3c2a"/>
+        <path d="M120 170l98 126q-24 14-49 2-24 14-49 2-25 12-49-2-25 12-49-2z" fill="#1c4a3a"/>
+        <path d="M120 100l76 108q-19 12-38 1-19 12-38 1-19 11-38-1-19 11-38-1z" fill="#235845"/>
+        <path d="M120 38l54 88q-14 9-27 1-14 9-27 1-13 8-27-1-13 8-27-1z" fill="#2b6951"/>
+        <g fill="none" stroke="#c9a35a" stroke-width="2.5"><path d="M80 112q40 24 82-6M58 192q60 30 122-10M38 278q80 32 164-10"/></g>
+        <path class="star" d="M120 6l9 20 22 2-17 15 5 22-19-12-19 12 5-22-17-15 22-2z"/>
+        <g class="lamps t3"><circle cx="92" cy="118" r="7"/><circle cx="120" cy="124" r="7"/><circle cx="148" cy="115" r="7"/><circle cx="120" cy="86" r="6"/></g>
+        <g class="lamps t2"><circle cx="70" cy="198" r="8"/><circle cx="103" cy="206" r="8"/><circle cx="138" cy="204" r="8"/><circle cx="170" cy="188" r="8"/><circle cx="120" cy="164" r="7"/></g>
+        <g class="lamps t1"><circle cx="50" cy="282" r="9"/><circle cx="90" cy="292" r="9"/><circle cx="130" cy="293" r="9"/><circle cx="172" cy="283" r="9"/><circle cx="96" cy="244" r="8"/><circle cx="146" cy="242" r="8"/></g>
+      </g></svg>
+
+      <svg class="pop machine" viewBox="-8 -8 136 142"><g filter="url(#cut)"><use href="#i-machine" width="120" height="130"/></g></svg>
+
+      <svg class="pop girl" viewBox="0 0 220 320"><g filter="url(#cut)">
+        <!-- 後髮：麻繩辮 -->
+        <g fill="none" stroke-linecap="round"><g stroke="#b98a3c" stroke-width="17"><path id="r1" d="M60 80Q34 130 48 176T34 226"/><path id="r2" d="M160 80q26 50 12 96t18 46"/><path id="r3" d="M74 100Q58 150 68 200"/><path id="r4" d="M146 100q16 50 6 100"/></g>
+        <g stroke="#e3bf6e" stroke-width="11" stroke-dasharray="7 9"><use href="#r1"/><use href="#r2"/><use href="#r3"/><use href="#r4"/></g></g>
+        <!-- 腿與鞋 -->
+        <path d="M92 240v50M128 240v50" stroke="#d9d6cc" stroke-width="15"/>
+        <path d="M100 286v16q0 6-7 6H74q-6 0-4-7 3-7 14-9v-6zM120 286v16q0 6 7 6h19q6 0 4-7-3-7-14-9v-6z" fill="#7d202b"/><path d="M84 289h16M120 289h16" stroke="#d6a44f" stroke-width="2.5"/>
+        <!-- 洋裝 -->
+        <path d="M84 146h52l38 96q-12 12-24 3-12 11-26 2-14 11-27 0-13 10-26-1-13 9-25-4z" fill="#cfd2cf"/>
+        <path d="M92 175l-20 62M106 178l-6 62M122 178l8 62M134 172l22 62" stroke="#a5abab" stroke-width="2.5"/>
+        <path d="M140 212l15-4 4 14-15 4z" fill="#b9a98d"/><path d="M138 210l4 3m9-7l2 5m7 9l-5 2m-14 5l3-4" stroke="#6e604c" stroke-width="2"/>
+        <!-- 臉 -->
+        <path d="M58 86q0-46 52-46t52 46q0 48-52 52-52-4-52-52z" fill="#f0d8bd"/>
+        <circle cx="75" cy="112" r="8" fill="#e2a595" opacity=".6"/><circle cx="145" cy="112" r="8" fill="#e2a595" opacity=".6"/>
+        <g class="eyes"><use href="#i-button" x="73" y="80" width="28" height="28"/><use href="#i-button" x="119" y="80" width="28" height="28"/></g>
+        <path d="M102 121q8 6 16 0" fill="none" stroke="#8c4a3f" stroke-width="3" stroke-linecap="round"/>
+        <!-- 瀏海 -->
+        <path d="M52 98Q44 26 110 24t58 74q-10-10-13-29-23-4-39-23-15 24-45 27-6 16-19 25z" fill="#cc9d49"/>
+        <path d="M112 28q-3 26-38 38M116 30q10 26 38 35M98 27Q66 36 60 74M126 27q30 10 36 45" fill="none" stroke="#ecca7c" stroke-width="3.5" stroke-dasharray="8 5"/>
+        <!-- 圍巾、娃娃、手 -->
+        <path d="M78 134q32 18 64 0l4 14q-36 18-72 0z" fill="#9b2c37"/><path d="M128 146l16 40-15 5-13-40z" fill="#85222d"/><path d="M130 187l2 7m5-9l2 7" stroke="#85222d" stroke-width="3"/>
+        <use href="#doll" x="72" y="146" width="62" height="85"/>
+        <path d="M84 156q-22 18-8 34l18 6M136 156q22 18 4 36l-18 5" fill="none" stroke="#f0d8bd" stroke-width="12" stroke-linecap="round"/>
+      </g></svg>
+
+      <svg class="pop drift" viewBox="0 0 600 34"><path d="M0 34V16q40-14 90-4t100-4 110 7 110-7 100 5 90-3v24z" fill="#f3f1e8"/></svg>
+    </div>
+  </div>
+
+  <section id="decode" aria-label="破譯校準">
+    <button id="dial" aria-label="校準">
+      <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="#141d2a" stroke="#6d5a38" stroke-width="8"/><path id="zone" fill="none" stroke="#f3c96b" stroke-width="8"/><g id="needle"><path d="M60 62V16" stroke="#f3ead6" stroke-width="4" stroke-linecap="round"/></g><circle cx="60" cy="60" r="7" fill="#c9a35a"/></svg>
+    </button>
+    <div><p id="status" aria-live="polite"></p><p class="small">指針走進金色區塊時，點一下圓盤</p></div>
+  </section>
+
+  <nav id="after"><button id="reread" class="btn">再讀一次信</button><button id="replay" class="ghost">從頭播放</button></nav>
+  <button id="mute" class="ghost" aria-pressed="false">關閉聲音</button>
+</main>
+
+<dialog id="letter" aria-labelledby="to">
+  <h2 id="to"></h2><div id="body"></div><p id="from"></p>
+  <button id="close" class="btn">收起信紙</button>
+  <p class="fan">同人賀卡，非遊戲官方作品</p>
+</dialog>
+<script src="message.js"></script>
+<script src="card.js"></script>
+</body>
+</html>
