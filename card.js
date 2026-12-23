@@ -1,13 +1,12 @@
 const $ = s => document.querySelector(s);
-const book = $('#book'), reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const book = $('#card'), reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const phase = p => document.body.dataset.phase = p;
 
 /* ---------- 文字 ---------- */
 $('#to').textContent = CARD.to;
 $('#from').textContent = CARD.from;
 CARD.letter.forEach(t => { const p = document.createElement('p'); p.textContent = t; $('#body').append(p); });
-const coverArt = '<svg><use href="#i-button"/></svg><b>回憶之書</b>';
-$('#cover .front').innerHTML = coverArt;
+const coverArt = '<svg viewBox="0 0 500 710"><use href="#art-back"/></svg>';
 
 /* ---------- 雪 ---------- */
 const cv = $('#snow'), cx = cv.getContext('2d');
@@ -58,7 +57,22 @@ $('#mute').onclick = e => {
 };
 document.addEventListener('visibilitychange', () => ac && (document.hidden ? ac.suspend() : ac.resume()));
 
-/* ---------- 開場：碎片拼成書 ---------- */
+/* ---------- 玻璃卡牌：隨指標傾斜 ---------- */
+let aimX = 0, aimY = 0, nowX = 0, nowY = 0, touched = -1e9;
+const sheens = document.querySelectorAll('.glass i');
+addEventListener('pointermove', e => { aimX = e.clientX / W * 2 - 1; aimY = e.clientY / H * 2 - 1; touched = performance.now(); });
+function tilt(t) {
+  if (t - touched > 2600) { aimX = Math.sin(t / 1700) * .55; aimY = Math.cos(t / 2300) * .4; }
+  nowX += (aimX - nowX) * .07; nowY += (aimY - nowY) * .07;
+  if (book.classList.contains('show')) {
+    $('#tilt').style.transform = `rotateX(${(-nowY * 9).toFixed(2)}deg) rotateY(${(nowX * 15).toFixed(2)}deg)`;
+    sheens.forEach((s, i) => s.style.transform = `translate(${(nowX * (i ? -34 : 26)).toFixed(1)}%,${(nowY * 9).toFixed(1)}%)`);
+  }
+  requestAnimationFrame(tilt);
+}
+if (!reduced) requestAnimationFrame(tilt);
+
+/* ---------- 開場：碎片拼成卡背 ---------- */
 // 五片剛好拼滿封面（座標為封面的百分比）
 const SHARDS = [
   { p: [[0, 0], [55, 0], [48, 40], [0, 50]], icon: 'i-button' },
@@ -75,7 +89,7 @@ function makeShards() {
   shards = SHARDS.map(({ p, icon }, i) => {
     const mx = p.reduce((s, q) => s + q[0], 0) / p.length, my = p.reduce((s, q) => s + q[1], 0) / p.length;
     const el = document.createElement('div'); el.className = 'shard'; el.style.transformOrigin = `${mx}% ${my}%`;
-    el.innerHTML = `<div class="cut" style="clip-path:polygon(${p.map(q => q.map(n => n + '%').join(' ')).join()})"><div class="front face">${coverArt}</div><div class="mem"><svg style="left:${mx}%;top:${my}%"><use href="#${icon}"/></svg></div></div>`;
+    el.innerHTML = `<div class="cut" style="clip-path:polygon(${p.map(q => q.map(n => n + '%').join(' ')).join()})"><div class="face">${coverArt}</div><div class="mem"><svg style="left:${mx}%;top:${my}%"><use href="#${icon}"/></svg></div></div>`;
     const a = i / 5 * Math.PI * 2 - 2.2;
     el.rest = `translate(${Math.cos(a) * 33}vw,${Math.sin(a) * 27}svh) rotate(${i * 47 - 80}deg) scale(.55)`;
     el.focus = `translate(${50 - mx}%,${42 - my}%) rotate(${i % 2 ? 5 : -5}deg) scale(1.75)`;
@@ -87,8 +101,8 @@ function makeShards() {
 let solved;
 function put(el, x, y, scale = 1) { el.x = x; el.y = y; el.style.transform = `translate(${x}px,${y}px) scale(${scale})`; }
 function scatter() {
-  const box = $('#shards'), w = box.offsetWidth, h = box.offsetHeight, tall = W < w * 2.9;
-  const up = -(h / 2 + (H * .46 - h / 2) / 2), down = h / 2 + (H * .35 - h / 2) / 2;
+  const box = $('#shards'), w = box.offsetWidth, h = box.offsetHeight, tall = W < w * 2.1;
+  const up = -(h / 2 + (H * .45 - h / 2) / 2), down = h / 2 + (H * .35 - h / 2) / 2;
   const far = Math.min(w * 1.25, W / 2 - w * .28), near = Math.min(w * .95, far);
   // 刻意和正確位置錯開
   const spots = tall ? [[W * .3, down], [-W * .25, up], [W * .22, up], [-W * .31, down], [0, down]]
@@ -124,7 +138,7 @@ function draggable(el) {
     if (Math.hypot(el.x, el.y) < Math.max(38, w * .17)) return snap(el);
     // 不讓碎片掉出畫面
     const cx0 = (el.mx - 50) / 100 * w, cy0 = (el.my - 50) / 100 * h, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-    put(el, clamp(el.x + cx0, 40 - W / 2, W / 2 - 40) - cx0, clamp(el.y + cy0, 40 - H * .46, H * .54 - 70) - cy0);
+    put(el, clamp(el.x + cx0, 40 - W / 2, W / 2 - 40) - cx0, clamp(el.y + cy0, 40 - H * .45, H * .55 - 70) - cy0);
   };
   el.addEventListener('pointerup', drop); el.addEventListener('pointercancel', drop);
   el.addEventListener('keydown', e => { if (active() && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); snap(el); } });
@@ -147,7 +161,7 @@ async function start() {
   skipping = false; phase('puzzle'); $('#skip').textContent = '自動拼好';
   shards.forEach((s, i) => { s.style.opacity = 1; s.tabIndex = 0; s.setAttribute('role', 'button'); s.setAttribute('aria-label', `第 ${i + 1} 片回憶碎片，按 Enter 放回原位`); });
   const done = new Promise(r => solved = r);
-  scatter(); $('#line').classList.remove('swap'); $('#line').textContent = '把碎片拖回書裡，拼回這段回憶';
+  scatter(); $('#line').classList.remove('swap'); $('#line').textContent = '把碎片拖回卡片，拼回這段回憶';
   await done;
   await real(reduced ? 300 : 1900);
   [72, 76, 79, 84, 88].forEach((n, k) => note(n, k * .07, .09));
